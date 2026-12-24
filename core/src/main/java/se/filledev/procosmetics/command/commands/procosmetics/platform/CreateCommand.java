@@ -24,10 +24,10 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import se.filledev.procosmetics.ProCosmeticsPlugin;
 import se.filledev.procosmetics.api.user.User;
+import se.filledev.procosmetics.api.util.MetadataUtil;
 import se.filledev.procosmetics.command.SubCommand;
 import se.filledev.procosmetics.util.LocationUtil;
 import se.filledev.procosmetics.util.MathUtil;
-import se.filledev.procosmetics.util.MetadataUtil;
 import se.filledev.procosmetics.util.structure.NamedStructureData;
 import se.filledev.procosmetics.util.structure.StructureDataImpl;
 import se.filledev.procosmetics.util.structure.StructureReader;
@@ -49,7 +49,9 @@ public class CreateCommand extends SubCommand<CommandSender> {
             audience(sender).sendMessage(translator(sender).translate("generic.error.player_data"));
             return;
         }
-        Location location = LocationUtil.center(player.getLocation().getBlock().getLocation());
+        Location location = player.getLocation();
+        location.setY(location.getBlockY());
+        LocationUtil.center(location);
 
         if (location.getBlock().getType() != Material.CHEST) {
             user.sendMessage(user.translate("command.platform.create.not_on_chest"));

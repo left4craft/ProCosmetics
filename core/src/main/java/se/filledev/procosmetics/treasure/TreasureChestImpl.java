@@ -70,6 +70,7 @@ public class TreasureChestImpl implements TreasureChest {
     private final TreasureChestAnimationRegistry.AnimationFactory animationFactory;
     private final boolean openingBroadcast;
     private final ItemBuilder itemBuilder;
+    private final int page;
     private final List<StructureData> structures = new ArrayList<>();
     private final LootTable lootTable;
 
@@ -82,11 +83,12 @@ public class TreasureChestImpl implements TreasureChest {
         priority = config.getInt(path + ".priority");
         purchasable = config.getBoolean(path + ".purchasable.enabled");
         purchasePermission = "procosmetics.purchase.treasure_chest." + key;
-        cost = config.getInt(path + ".purchasable.cost");
-        chestsToOpen = config.getInt(path + ".chests_to_open");
+        cost = Math.max(0, config.getInt(path + ".purchasable.cost"));
+        chestsToOpen = Math.max(1, config.getInt(path + ".chests_to_open"));
         animationFactory = plugin.getTreasureChestAnimationRegistry().get(config.getString(path + ".chest_animation"));
         openingBroadcast = config.getBoolean(path + ".opening_broadcast");
         itemBuilder = new ItemBuilderImpl(config, path);
+        page = Math.max(1, config.getInt(path + ".page"));
 
         for (String layout : config.getStringList(path + ".animation_layouts")) {
             StructureDataImpl structureData = StructureReader.loadStructure(layout);
@@ -264,6 +266,11 @@ public class TreasureChestImpl implements TreasureChest {
     @Override
     public int getPriority() {
         return priority;
+    }
+
+    @Override
+    public int getPage() {
+        return page;
     }
 
     @Override

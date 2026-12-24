@@ -43,12 +43,12 @@ import se.filledev.procosmetics.api.treasure.loot.GeneratedLoot;
 import se.filledev.procosmetics.api.treasure.loot.LootEntry;
 import se.filledev.procosmetics.api.treasure.loot.LootTable;
 import se.filledev.procosmetics.api.user.User;
+import se.filledev.procosmetics.api.util.MetadataUtil;
 import se.filledev.procosmetics.api.util.structure.StructureData;
 import se.filledev.procosmetics.api.util.structure.type.BlockStructure;
 import se.filledev.procosmetics.util.FastMathUtil;
 import se.filledev.procosmetics.util.LocationUtil;
 import se.filledev.procosmetics.util.MathUtil;
-import se.filledev.procosmetics.util.MetadataUtil;
 import se.filledev.procosmetics.util.structure.type.BlockStructureImpl;
 
 import java.util.ArrayList;
@@ -180,12 +180,12 @@ public abstract class TreasureChestAnimationImpl extends BukkitRunnable implemen
     }
 
     private void giveRandomLoot(LootTable lootTable, Location location) {
-        LootEntry lootEntry = lootTable.rollLoot();
+        LootEntry lootEntry = lootTable.rollLoot(player);
 
         if (lootEntry == null) {
             return;
         }
-        GeneratedLoot generatedLoot = lootEntry.generate();
+        GeneratedLoot generatedLoot = lootEntry.generate(player);
 
         if (generatedLoot == null) {
             plugin.getJavaPlugin().getLogger().warning("Failed to generate loot for entry " + lootEntry.getKey() + ".");
@@ -207,10 +207,11 @@ public abstract class TreasureChestAnimationImpl extends BukkitRunnable implemen
 
         if (text.getBukkitEntity() instanceof TextDisplay textDisplay) {
             plugin.getPlatformAdapter().setText(textDisplay, user.translate(
-                    "treasure_chest.open.hologram",
+                    generatedLoot.getHologramTranslationKey(),
                     Placeholder.unparsed("category", generatedLoot.getCategory().getName(user)),
                     Placeholder.component("loot", generatedLoot.getResolvedName(user)),
-                    rarity.getResolvers(user)
+                    rarity.getResolvers(user),
+                    generatedLoot.getHologramResolvers(user)
             ));
             textDisplay.setBillboard(TextDisplay.Billboard.CENTER);
             textDisplay.setTeleportDuration(2);

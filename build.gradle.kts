@@ -3,12 +3,12 @@ import org.apache.tools.ant.filters.ReplaceTokens
 
 plugins {
     java
-    id("com.gradleup.shadow") version "9.4.2"
-    id("com.diffplug.spotless") version "8.7.0"
+    id("com.gradleup.shadow") version "9.4.3"
+    id("com.diffplug.spotless") version "8.12.0"
 }
 
 group = "se.filledev"
-version = "2.0.6"
+version = "2.1.0"
 
 java {
     toolchain {
@@ -85,7 +85,7 @@ subprojects {
         maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/")
 
         // Paper
-        maven("https://papermc.io/repo/maven-public/")
+        maven("https://repo.papermc.io/repository/maven-public/")
     }
     val javaVersion = findProperty("javaVersion")?.toString()?.toIntOrNull() ?: 25
 
@@ -106,9 +106,10 @@ subprojects {
             target("src/**/*.java")
             trimTrailingWhitespace()
             endWithNewline()
-            //removeUnusedImports()
+            removeUnusedImports()
+            importOrder("", "javax|java", "\\#")
             //palantirJavaFormat("2.81.0").style("GOOGLE").formatJavadoc(true)
-            licenseHeaderFile(rootProject.file("/config/spotless/license-header.txt"), "package ")
+            licenseHeaderFile(rootProject.file("config/spotless/license-header.txt"), "package ")
                 .updateYearWithLatest(true)
         }
     }
